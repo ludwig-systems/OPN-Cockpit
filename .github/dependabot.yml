@@ -1,0 +1,17 @@
+# Dependabot hebt die festgenagelten Actions an (Commit + Versionskommentar).
+# Wartezeit 14 Tage: Lieferkette, eine neue Fassung wird nicht am Tag ihrer
+# Veroeffentlichung uebernommen (Workspace-Regel).
+
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
