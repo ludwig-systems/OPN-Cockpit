@@ -38,14 +38,21 @@ jobs:
       - name: Version aus Tag oder Input extrahieren
         id: version
         shell: pwsh
+        # Eingaben nur ueber die Umgebung, nie als ${{ }} im Skript: der Ausdruck wuerde vor dem
+        # Start als Code eingesetzt (Template-Injection, zizmor). Danach nur x.y.z zulassen -- die
+        # folgenden Schritte setzen steps.version.outputs.version in Befehle ein.
+        env:
+          EREIGNIS: ${{ github.event_name }}
+          EINGABE_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
-            $version = '${{ inputs.version }}'
+          if ($env:EREIGNIS -eq 'workflow_dispatch') {
+            $version = $env:EINGABE_VERSION
           } else {
-            $version = '${{ github.ref_name }}' -replace '^v', ''
+            $version = $env:REF_NAME -replace '^v', ''
           }
-          if (-not $version) {
-            throw 'Konnte Version nicht ermitteln.'
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Version muss die Form x.y.z haben, war: '$version'"
           }
           Write-Host "Build-Version: $version"
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
