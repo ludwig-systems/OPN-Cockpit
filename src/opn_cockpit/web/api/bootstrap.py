@@ -90,10 +90,10 @@ class BootstrapVaultRequest(BaseModel):
 
     vault_path: str = Field(..., min_length=1)
     password: str = Field(..., min_length=12)
-    create_if_missing: bool = Field(False)
+    create_if_missing: bool = Field(default=False)
     admin_username: str = Field(..., min_length=1)
     admin_password: str = Field(..., min_length=1)
-    new_admin_password: str | None = Field(None, min_length=12)
+    new_admin_password: str | None = Field(default=None, min_length=12)
 
 
 class BootstrapVaultResponse(BaseModel):

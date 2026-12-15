@@ -23,6 +23,10 @@ Fehler ans Licht, die der Typcheck seit jeher gemeldet hatte:
   jetzt aber, statt ihn zu schlucken.
 - **`FirmwareTriggerRequest()` ohne Body.** Das Feld `mode` trug seinen
   Default positional (`Field("update", ...)`). Jetzt `default="update"`.
+  Dieselbe Form stand noch in 60 weiteren Feldern (`schemas.py`,
+  `bootstrap.py`), ohne Symptom, weil diese Modelle immer aus einem Body
+  entstehen. Alle ausgeschrieben, Schemas der 156 Modelle unverändert;
+  `tests/unit/web/test_field_defaults.py` hält die positionale Form fern.
 - **Rollout-Initiator `None`.** `POST /api/firmware/rollout` reichte
   `audit_actor(session)` durch, das im Single-User-Modus `None` liefert.
   In den Rollout-Meldungen stand dann „None“ im Klartext; jetzt greift

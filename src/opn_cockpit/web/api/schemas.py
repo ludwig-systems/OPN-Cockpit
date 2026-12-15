@@ -88,7 +88,7 @@ class UserUpdateRequest(BaseModel):
     Username ist absichtlich nicht aenderbar (zerstoert Audit-Spur).
     """
 
-    role: str | None = Field(None, pattern="^(viewer|operator|admin)$")
+    role: str | None = Field(default=None, pattern="^(viewer|operator|admin)$")
     allowed_tags: list[str] | None = None
     disabled: bool | None = None
 
@@ -460,23 +460,23 @@ class VaultSettingsUpdateRequest(BaseModel):
     auto_backup_before_apply: bool | None = None
     """Wenn None bleibt der bestehende Wert; sonst wird er gesetzt."""
 
-    backup_retention_pre_apply: int | None = Field(None, ge=1, le=500)
-    backup_retention_scheduled: int | None = Field(None, ge=1, le=500)
+    backup_retention_pre_apply: int | None = Field(default=None, ge=1, le=500)
+    backup_retention_scheduled: int | None = Field(default=None, ge=1, le=500)
     # v0.7 #4
     scheduled_backup_enabled: bool | None = None
-    scheduled_backup_interval_hours: int | None = Field(None, ge=1, le=168)
+    scheduled_backup_interval_hours: int | None = Field(default=None, ge=1, le=168)
     """1h..7d Intervall. Werte < 1h verbietet auch der Scheduler intern."""
     # v0.7 #5
     drift_detection_enabled: bool | None = None
     # v0.7 #6
     auto_retry_enabled: bool | None = None
-    auto_retry_max_hours: int | None = Field(None, ge=1, le=720)
+    auto_retry_max_hours: int | None = Field(default=None, ge=1, le=720)
     """1h..30d. Defaults 168h (7 Tage)."""
-    auto_retry_interval_minutes: int | None = Field(None, ge=1, le=120)
+    auto_retry_interval_minutes: int | None = Field(default=None, ge=1, le=120)
     # v0.9 #1: Safety-Net Window (Sekunden bis daemon(8) auf der Box feuert).
     # 60s..3600s; Default 300s (5min) - genug fuer mehrere Subsysteme +
     # Reconfigure-Reserve.
-    safety_net_window_s: int | None = Field(None, ge=60, le=3600)
+    safety_net_window_s: int | None = Field(default=None, ge=60, le=3600)
 
 
 # F5a: Master-Passwort des aktiven Tresors aendern
@@ -560,7 +560,7 @@ class VaultSwitchRequest(BaseModel):
 
     vault_path: str = Field(..., min_length=1)
     password: str = Field(..., min_length=12)
-    create_if_missing: bool = Field(False)
+    create_if_missing: bool = Field(default=False)
 
 
 class TemplateExportRequest(BaseModel):
@@ -583,17 +583,17 @@ class DeviceCreateRequest(BaseModel):
 
     name: str = Field(..., min_length=1, max_length=120)
     host: str = Field(..., min_length=1, max_length=255)
-    port: int = Field(443, ge=1, le=65535)
+    port: int = Field(default=443, ge=1, le=65535)
     tls_verify: bool = True
     tags: list[str] = Field(default_factory=list)
-    descr: str = Field("", max_length=500)
+    descr: str = Field(default="", max_length=500)
     api_key: str = Field(..., min_length=1, max_length=255)
     api_secret: str = Field(..., min_length=1, max_length=500)
     ssh_enabled: bool = False
-    ssh_host: str = Field("", max_length=255)
-    ssh_port: int = Field(22, ge=1, le=65535)
-    ssh_user: str = Field("", max_length=80)
-    ssh_private_key_pem: str = Field("", max_length=20000)
+    ssh_host: str = Field(default="", max_length=255)
+    ssh_port: int = Field(default=22, ge=1, le=65535)
+    ssh_user: str = Field(default="", max_length=80)
+    ssh_private_key_pem: str = Field(default="", max_length=20000)
     maintenance: bool = False
 
     @field_validator("api_key", "api_secret", mode="before")
@@ -611,19 +611,19 @@ class DeviceUpdateRequest(BaseModel):
     tippen zu muessen.
     """
 
-    name: str | None = Field(None, min_length=1, max_length=120)
-    host: str | None = Field(None, min_length=1, max_length=255)
-    port: int | None = Field(None, ge=1, le=65535)
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    host: str | None = Field(default=None, min_length=1, max_length=255)
+    port: int | None = Field(default=None, ge=1, le=65535)
     tls_verify: bool | None = None
     tags: list[str] | None = None
-    descr: str | None = Field(None, max_length=500)
-    api_key: str | None = Field(None, max_length=255)
-    api_secret: str | None = Field(None, max_length=500)
+    descr: str | None = Field(default=None, max_length=500)
+    api_key: str | None = Field(default=None, max_length=255)
+    api_secret: str | None = Field(default=None, max_length=500)
     ssh_enabled: bool | None = None
-    ssh_host: str | None = Field(None, max_length=255)
-    ssh_port: int | None = Field(None, ge=1, le=65535)
-    ssh_user: str | None = Field(None, max_length=80)
-    ssh_private_key_pem: str | None = Field(None, max_length=20000)
+    ssh_host: str | None = Field(default=None, max_length=255)
+    ssh_port: int | None = Field(default=None, ge=1, le=65535)
+    ssh_user: str | None = Field(default=None, max_length=80)
+    ssh_private_key_pem: str | None = Field(default=None, max_length=20000)
     maintenance: bool | None = None
 
     @field_validator("api_key", "api_secret", mode="before")
@@ -643,7 +643,7 @@ class HeartbeatRequest(BaseModel):
     """Optional: Subset von Geraete-IDs probieren. Leer = alle."""
 
     device_ids: list[str] = Field(default_factory=list)
-    timeout_s: float = Field(2.5, ge=0.1, le=10.0)
+    timeout_s: float = Field(default=2.5, ge=0.1, le=10.0)
 
 
 class HeartbeatEntry(BaseModel):
@@ -764,11 +764,11 @@ class FirmwareRolloutRequest(BaseModel):
     """
 
     device_ids: list[str] = Field(..., min_length=1, max_length=200)
-    mode: str = Field("update", pattern="^(update|upgrade)$")
+    mode: str = Field(default="update", pattern="^(update|upgrade)$")
     continue_on_error: bool = False
-    scheduled_start_at_ms: int | None = Field(None, ge=0)
+    scheduled_start_at_ms: int | None = Field(default=None, ge=0)
     window_start_hhmm: str = Field(
-        "",
+        default="",
         max_length=5,
         description=(
             "Wartungsfenster-Start (HH:MM, Server-lokale Zeit). Leer = kein Fenster. "
@@ -776,7 +776,7 @@ class FirmwareRolloutRequest(BaseModel):
         ),
     )
     window_end_hhmm: str = Field(
-        "",
+        default="",
         max_length=5,
         description="Wartungsfenster-Ende (HH:MM). Leer = kein Fenster.",
     )
@@ -1170,7 +1170,7 @@ class RoutePlanRequest(BaseModel):
 
     network: str = Field(..., min_length=1, max_length=100)
     gateway: str = Field(..., min_length=1, max_length=120)
-    descr: str = Field("", max_length=200)
+    descr: str = Field(default="", max_length=200)
     disabled: bool = False
     target_device_ids: list[str] = Field(..., min_length=1)
 
@@ -1181,8 +1181,8 @@ class AliasPlanRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     type: str = Field(..., min_length=1, max_length=40)
     content: list[str] = Field(..., min_length=1)
-    descr: str = Field("", max_length=200)
-    merge_mode: str = Field("create", pattern="^(create|append)$")
+    descr: str = Field(default="", max_length=200)
+    merge_mode: str = Field(default="create", pattern="^(create|append)$")
     target_device_ids: list[str] = Field(..., min_length=1)
 
 
@@ -1192,7 +1192,7 @@ class AliasUpdatePlanRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     type: str = Field(..., min_length=1, max_length=40)
     content: list[str] = Field(..., min_length=1)
-    descr: str = Field("", max_length=200)
+    descr: str = Field(default="", max_length=200)
     target_device_ids: list[str] = Field(..., min_length=1)
 
 
@@ -1211,7 +1211,7 @@ class RouteUpdatePlanRequest(BaseModel):
 
     network: str = Field(..., min_length=1, max_length=100)
     gateway: str = Field(..., min_length=1, max_length=120)
-    descr: str = Field("", max_length=200)
+    descr: str = Field(default="", max_length=200)
     disabled: bool = False
     target_device_ids: list[str] = Field(..., min_length=1)
 
@@ -1228,21 +1228,21 @@ class _RulePayloadBase(BaseModel):
     """Gemeinsame Felder von Rule-Add und Rule-Update."""
 
     enabled: bool = True
-    action: str = Field("pass", pattern="^(pass|block|reject)$")
+    action: str = Field(default="pass", pattern="^(pass|block|reject)$")
     interface: str = Field(..., min_length=1, max_length=80)
-    direction: str = Field("in", pattern="^(in|out)$")
-    ipprotocol: str = Field("inet", pattern="^(inet|inet6)$")
-    protocol: str = Field("any", max_length=20)
-    source_net: str = Field("any", max_length=120)
-    source_port: str = Field("", max_length=80)
+    direction: str = Field(default="in", pattern="^(in|out)$")
+    ipprotocol: str = Field(default="inet", pattern="^(inet|inet6)$")
+    protocol: str = Field(default="any", max_length=20)
+    source_net: str = Field(default="any", max_length=120)
+    source_port: str = Field(default="", max_length=80)
     source_not: bool = False
-    destination_net: str = Field("any", max_length=120)
-    destination_port: str = Field("", max_length=80)
+    destination_net: str = Field(default="any", max_length=120)
+    destination_port: str = Field(default="", max_length=80)
     destination_not: bool = False
-    gateway: str = Field("", max_length=120)
+    gateway: str = Field(default="", max_length=120)
     log: bool = False
-    description: str = Field("", max_length=200)
-    sequence: int | None = Field(None, ge=1, le=100000)
+    description: str = Field(default="", max_length=200)
+    sequence: int | None = Field(default=None, ge=1, le=100000)
 
 
 class RulePlanRequest(_RulePayloadBase):
@@ -1274,7 +1274,7 @@ class _UnboundHostPayloadBase(BaseModel):
     host: str = Field(..., min_length=1, max_length=120)
     domain: str = Field(..., min_length=1, max_length=180)
     server: str = Field(..., min_length=1, max_length=80)
-    description: str = Field("", max_length=200)
+    description: str = Field(default="", max_length=200)
 
 
 class UnboundHostPlanRequest(_UnboundHostPayloadBase):
@@ -1307,7 +1307,7 @@ class _UnboundDomainPayloadBase(BaseModel):
     enabled: bool = True
     domain: str = Field(..., min_length=1, max_length=180)
     server: str = Field(..., min_length=1, max_length=80)
-    description: str = Field("", max_length=200)
+    description: str = Field(default="", max_length=200)
 
 
 class UnboundDomainPlanRequest(_UnboundDomainPayloadBase):
@@ -1338,12 +1338,12 @@ class _UnboundForwardPayloadBase(BaseModel):
     """Gemeinsame Felder eines Query-Forward-Add/Update-Plans."""
 
     enabled: bool = True
-    domain: str = Field("", max_length=180)  # leer = "alle Queries"
+    domain: str = Field(default="", max_length=180)  # leer = "alle Queries"
     server: str = Field(..., min_length=1, max_length=80)
-    port: int = Field(53, ge=1, le=65535)
-    type: str = Field("forward", min_length=1, max_length=16)
-    verify: str = Field("", max_length=180)  # DoT: Server-Name-Verify
-    description: str = Field("", max_length=200)
+    port: int = Field(default=53, ge=1, le=65535)
+    type: str = Field(default="forward", min_length=1, max_length=16)
+    verify: str = Field(default="", max_length=180)  # DoT: Server-Name-Verify
+    description: str = Field(default="", max_length=200)
 
 
 class UnboundForwardPlanRequest(_UnboundForwardPayloadBase):
@@ -1366,9 +1366,9 @@ class UnboundForwardUpdatePlanRequest(_UnboundForwardPayloadBase):
 class UnboundForwardDeletePlanRequest(BaseModel):
     """Plan-Erzeugung fuer Query-Forward-Delete."""
 
-    domain: str = Field("", max_length=180)
+    domain: str = Field(default="", max_length=180)
     server: str = Field(..., min_length=1, max_length=80)
-    port: int = Field(53, ge=1, le=65535)
+    port: int = Field(default=53, ge=1, le=65535)
     target_device_ids: list[str] = Field(..., min_length=1)
 
 
@@ -1727,7 +1727,7 @@ class ApplyRequest(BaseModel):
 
     device_ids: list[str] | None = None
     safety_net: bool = False
-    safety_net_window_s: int | None = Field(None, ge=60, le=3600)
+    safety_net_window_s: int | None = Field(default=None, ge=60, le=3600)
 
 
 class SafetyNetEntryResponse(BaseModel):
@@ -1786,8 +1786,8 @@ class RetryScheduleRequest(BaseModel):
 
     plan_id: str = Field(..., min_length=1)
     device_ids: list[str] = Field(..., min_length=1)
-    interval_s: int = Field(180, ge=30, le=3600)
-    max_duration_s: int = Field(3600, ge=60, le=86400)
+    interval_s: int = Field(default=180, ge=30, le=3600)
+    max_duration_s: int = Field(default=3600, ge=60, le=86400)
 
 
 class RetryJobResponse(BaseModel):
@@ -1826,7 +1826,7 @@ class ProfileCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     action: str = Field(..., min_length=1, max_length=40)
     subsystem: str = Field(..., min_length=1, max_length=40)
-    default_selector: str = Field("all", min_length=1, max_length=120)
+    default_selector: str = Field(default="all", min_length=1, max_length=120)
     spec: dict[str, object]
 
 
