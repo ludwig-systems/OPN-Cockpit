@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import socket
+import subprocess
 import threading
 from unittest.mock import patch
 
@@ -170,8 +171,20 @@ class TestIcmpProbe:
         assert icmp_probe("", timeout_s=0.5) is False
 
     def test_unreachable_returns_false(self) -> None:
-        # 240.0.0.0/4 ist reserviert + nicht-routbar
-        assert icmp_probe("240.0.0.1", timeout_s=1.0) is False
+        # Ohne echtes Netz: Bis 15.12.2026 pingte der Test 240.0.0.1 wirklich an,
+        # und am 02.12. antwortete die Adresse auf den GitHub-Runnern (dreimal rot).
+        # Geprueft wird die Zuordnung "ping endet mit Fehlercode -> False".
+        keine_antwort = subprocess.CompletedProcess(args=[], returncode=1)
+        with patch("opn_cockpit.core.health.subprocess.run", return_value=keine_antwort) as run:
+            assert icmp_probe("240.0.0.1", timeout_s=1.0) is False
+        assert run.call_args.args[0][-1] == "240.0.0.1"
+
+    def test_timeout_returns_false(self) -> None:
+        with patch(
+            "opn_cockpit.core.health.subprocess.run",
+            side_effect=subprocess.TimeoutExpired(cmd="ping", timeout=2.0),
+        ):
+            assert icmp_probe("240.0.0.1", timeout_s=1.0) is False
 
     def test_loopback_returns_true(self) -> None:
         # 127.0.0.1 sollte immer antworten — sowohl unter Windows als
